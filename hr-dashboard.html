@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>👥 GESTIÓN DE RECURSOS HUMANOS - Business Tycoon Global</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --neon-blue: #00d4ff;
+            --neon-green: #39ff14;
+            --dark-bg: #0a0e27;
+            --darker-bg: #050812;
+            --neon-purple: #ff00ff;
+            --neon-pink: #ff006e;
+            --warning-yellow: #FFD700;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--darker-bg) 0%, #1a1a3f 100%);
+            color: var(--neon-blue);
+            overflow-x: auto;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(90deg, rgba(0, 212, 255, 0.1), rgba(57, 255, 20, 0.1));
+            border: 2px solid var(--neon-blue);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.3);
+        }
+
+        h1 {
+            font-size: 2.5em;
+            color: var(--neon-green);
+            text-shadow: 0 0 20px var(--neon-green);
+            margin-bottom: 15px;
+        }
+
+        h2, h3 {
+            color: var(--neon-green);
+            margin-bottom: 15px;
+            text-shadow: 0 0 10px var(--neon-green);
+        }
+
+        .header-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-box {
+            background: rgba(0, 212, 255, 0.05);
+            border-left: 3px solid var(--neon-green);
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .stat-label {
+            font-size: 0.85em;
+            color: var(--neon-blue);
+            opacity: 0.8;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 1.8em;
+            color: var(--neon-green);
+            font-weight: bold;
+            text-shadow: 0 0 10px var(--neon-green);
+        }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .panel {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.08), rgba(57, 255, 20, 0.08));
+            border: 2px solid var(--neon-blue);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.2);
+        }
+
+        .employees-list {
+            max-height: 600px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .employee-card {
+            background: rgba(0, 212, 255, 0.05);
+            border: 2px solid var(--neon-blue);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .employee-card:hover {
+            border-color: var(--neon-green);
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(57, 255, 20, 0.2);
+        }
+
+        .employee-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .employee-name {
+            color: var(--neon-green);
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .employee-role {
+            color: var(--neon-blue);
+            font-size: 0.9em;
+            margin-bottom: 8px;
+            opacity: 0.8;
+        }
+
+        .employee-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            font-size: 0.85em;
+            margin-bottom: 10px;
+            color: var(--neon-blue);
+        }
+
+        .employee-stat {
+            background: rgba(57, 255, 20, 0.05);
+            padding: 8px;
+            border-radius: 5px;
+            border-left: 2px solid var(--neon-green);
+        }
+
+        .employee-stat-value {
+            color: var(--neon-green);
+            font-weight: bold;
+        }
+
+        .employee-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        button {
+            background: linear-gradient(135deg, var(--neon-blue), var(--neon-green));
+            border: 2px solid var(--neon-green);
+            color: var(--dark-bg);
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.9em;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.3);
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(57, 255, 20, 0.4);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-fire {
+            background: linear-gradient(135deg, var(--neon-pink), #ff0040);
+            border-color: var(--neon-pink);
+            flex: 1;
+        }
+
+        .btn-promote {
+            background: linear-gradient(135deg, var(--neon-purple), var(--neon-pink));
+            border-color: var(--neon-purple);
+            flex: 1;
+        }
+
+        .btn-raise {
+            background: linear-gradient(135deg, #FFD700, var(--neon-green));
+            border-color: #FFD700;
+            color: var(--dark-bg);
+            flex: 1;
+        }
+
+        .btn-hire {
+            background: linear-gradient(135deg, var(--neon-green), #00d4ff);
+            border-color: var(--neon-green);
+            width: 100%;
+            padding: 15px;
+            font-size: 1em;
+            margin-bottom: 15px;
+        }
+
+        .new-employee-section {
+            background: rgba(0, 212, 255, 0.05);
+            border: 2px solid var(--neon-green);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            color: var(--neon-green);
+            font-weight: bold;
+            margin-bottom: 5px;
+            font-size: 0.9em;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            background: rgba(0, 212, 255, 0.1);
+            border: 2px solid var(--neon-blue);
+            border-radius: 8px;
+            color: var(--neon-green);
+            font-family: inherit;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--neon-green);
+            box-shadow: 0 0 15px rgba(57, 255, 20, 0.3);
+        }
+
+        .employment-law-panel {
+            grid-column: 1 / -1;
+        }
+
+        .law-section {
+            background: rgba(255, 215, 0, 0.05);
+            border: 2px solid var(--warning-yellow);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .law-title {
+            color: var(--warning-yellow);
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .law-content {
+            color: var(--neon-blue);
+            font-size: 0.95em;
+            line-height: 1.6;
+        }
+
+        .legal-consequences {
+            background: rgba(255, 0, 110, 0.05);
+            border-left: 4px solid var(--neon-pink);
+            padding: 15px;
+            margin-top: 10px;
+            border-radius: 5px;
+        }
+
+        .consequence-item {
+            color: var(--neon-pink);
+            margin-bottom: 8px;
+            font-size: 0.9em;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, var(--dark-bg), #1a1a3f);
+            border: 2px solid var(--neon-green);
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            box-shadow: 0 0 50px rgba(57, 255, 20, 0.5);
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-title {
+            font-size: 1.8em;
+            color: var(--neon-green);
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px var(--neon-green);
+        }
+
+        .modal-body {
+            color: var(--neon-blue);
+            font-size: 0.95em;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .modal-cost {
+            background: rgba(255, 0, 110, 0.1);
+            border: 2px solid var(--neon-pink);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .cost-label {
+            color: var(--neon-pink);
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        .cost-value {
+            color: var(--neon-pink);
+            font-size: 1.8em;
+            font-weight: bold;
+            text-shadow: 0 0 10px rgba(255, 0, 110, 0.5);
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .modal-actions button {
+            flex: 1;
+        }
+
+        .btn-cancel {
+            background: rgba(0, 212, 255, 0.3);
+            border-color: var(--neon-blue);
+        }
+
+        .btn-confirm {
+            background: linear-gradient(135deg, var(--neon-green), #00d4ff);
+            border-color: var(--neon-green);
+        }
+
+        .event-log {
+            grid-column: 1 / -1;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .event-item {
+            background: rgba(0, 212, 255, 0.05);
+            border-left: 3px solid var(--neon-green);
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            font-size: 0.9em;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .event-item.negative {
+            border-left-color: var(--neon-pink);
+        }
+
+        .event-item.positive {
+            border-left-color: var(--neon-green);
+        }
+
+        .event-item.warning {
+            border-left-color: var(--warning-yellow);
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.75em;
+            font-weight: bold;
+            margin-left: 5px;
+        }
+
+        .status-active {
+            background: rgba(57, 255, 20, 0.2);
+            color: var(--neon-green);
+            border: 1px solid var(--neon-green);
+        }
+
+        .status-probation {
+            background: rgba(255, 215, 0, 0.2);
+            color: var(--warning-yellow);
+            border: 1px solid var(--warning-yellow);
+        }
+
+        .status-trained {
+            background: rgba(0, 212, 255, 0.2);
+            color: var(--neon-blue);
+            border: 1px solid var(--neon-blue);
+        }
+
+        @media (max-width: 1024px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: none;
+            border: none;
+            color: var(--neon-green);
+            font-size: 2em;
+            cursor: pointer;
+            box-shadow: none;
+        }
+
+        header {
+            position: relative;
+        }
+
+        .close-window {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: linear-gradient(135deg, var(--neon-pink), #ff0040);
+            border: 2px solid var(--neon-pink);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        .close-window:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(255, 0, 110, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <button class="close-window" onclick="window.close()">Cerrar (X)</button>
+            <h1>👥 GESTIÓN DE RECURSOS HUMANOS</h1>
+            <p style="color: var(--neon-blue); margin-bottom: 15px;">Administra tu equipo de trabajo con cuidado legal</p>
+            <div class="header-stats">
+                <div class="stat-box">
+                    <div class="stat-label">📊 EMPLEADOS ACTIVOS</div>
+                    <div class="stat-value" id="totalEmployees">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">💰 NÓMINA MENSUAL</div>
+                    <div class="stat-value" id="totalPayroll">$0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">⚖️ GASTOS LEGALES</div>
+                    <div class="stat-value" id="legalCosts">$0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">📈 PRODUCTIVIDAD</div>
+                    <div class="stat-value" id="productivity">0%</div>
+                </div>
+            </div>
+        </header>
+
+        <div class="main-layout">
+            <!-- PANEL DE EMPLEADOS -->
+            <div class="panel">
+                <h2>👔 MIS EMPLEADOS</h2>
+                <div class="employees-list" id="employeesList"></div>
+            </div>
+
+            <!-- PANEL DE CONTRATACIÓN -->
+            <div class="panel">
+                <h2>➕ CONTRATAR NUEVO EMPLEADO</h2>
+                <div class="new-employee-section">
+                    <div class="form-group">
+                        <label>Nombre del Empleado</label>
+                        <input type="text" id="employeeName" placeholder="Ej: Juan García">
+                    </div>
+                    <div class="form-group">
+                        <label>Posición</label>
+                        <select id="employeeRole">
+                            <option value="junior">Junior (Principiante) - $500/mes</option>
+                            <option value="senior">Senior (Experimentado) - $1500/mes</option>
+                            <option value="manager">Manager (Gestor) - $2500/mes</option>
+                            <option value="specialist">Especialista (Experto) - $3000/mes</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Departamento</label>
+                        <select id="employeeDept">
+                            <option value="ventas">Ventas</option>
+                            <option value="operaciones">Operaciones</option>
+                            <option value="rrhh">Recursos Humanos</option>
+                            <option value="ti">Tecnología</option>
+                            <option value="finanzas">Finanzas</option>
+                        </select>
+                    </div>
+                    <button class="btn-hire" onclick="hireEmployee()">✅ CONTRATAR EMPLEADO</button>
+                </div>
+
+                <h3 style="margin-top: 30px;">📋 HISTORIAL DE CAMBIOS</h3>
+                <div class="event-log" id="eventLog"></div>
+            </div>
+        </div>
+
+        <!-- PANEL DE LEYES LABORALES -->
+        <div class="panel employment-law-panel">
+            <h2>⚖️ NORMATIVA LEGAL LABORAL</h2>
+            
+            <div class="law-section">
+                <div class="law-title">📜 PERIODO DE PRUEBA (0-3 MESES)</div>
+                <div class="law-content">
+                    Durante los primeros 3 meses, el empleado está en periodo de prueba. 
+                    <strong style="color: var(--neon-green);">Despido económico: Solo pagar 1 día de salario</strong>
+                    <div class="legal-consequences">
+                        <div class="consequence-item">✓ Sin indemnización</div>
+                        <div class="consequence-item">✓ Bajo riesgo de demanda</div>
+                        <div class="consequence-item">⚠️ Debe existir justa causa documentada</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="law-section">
+                <div class="law-title">📊 CONTRATO INDEFINIDO (3+ MESES)</div>
+                <div class="law-content">
+                    Después del periodo de prueba, el empleado tiene mayor protección legal.
+                    <strong style="color: var(--warning-yellow);">Despido económico: 20 días de salario por año trabajado</strong>
+                    <div class="legal-consequences">
+                        <div class="consequence-item">⚠️ Indemnización obligatoria</div>
+                        <div class="consequence-item">⚠️ Riesgo medio de demanda judicial</div>
+                        <div class="consequence-item">⚠️ Necesaria documentación clara</div>
+                        <div class="consequence-item">📋 Posible mediación obligatoria</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="law-section">
+                <div class="law-title">🚨 DESPIDO SIN JUSTA CAUSA (CUALQUIER MOMENTO)</div>
+                <div class="law-content">
+                    Si despides sin razón válida documentada, enfrentas graves consecuencias.
+                    <strong style="color: var(--neon-pink);">Despido improcedente: 45 días de salario + multas + demanda</strong>
+                    <div class="legal-consequences">
+                        <div class="consequence-item">❌ Demanda civil prácticamente garantizada</div>
+                        <div class="consequence-item">❌ Indemnización aumentada hasta 45 días</div>
+                        <div class="consequence-item">❌ Multa administrativa del ministerio de trabajo</div>
+                        <div class="consequence-item">❌ Gasto en defensa legal ($800-$2000)</div>
+                        <div class="consequence-item">❌ Posible reintegro del empleado</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="law-section">
+                <div class="law-title">🤝 OPCIONES LEGALES DE DESPIDO</div>
+                <div class="law-content">
+                    <strong style="color: var(--neon-green);">Despido por Justa Causa:</strong> Incumplimiento grave documentado (faltas, robos, insubordinación)
+                    <div style="margin: 10px 0;"></div>
+                    <strong style="color: var(--warning-yellow);">Despido Económico:</strong> Razones empresariales válidas (quiebra, reducción de operaciones)
+                    <div style="margin: 10px 0;"></div>
+                    <strong style="color: var(--neon-pink);">Renuncia Negociada:</strong> Acordar condiciones con el empleado (menos legal)
+                </div>
+            </div>
+        </div>
+
+        <!-- MODALES -->
+        <div id="fireConfirmModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-title" id="fireModalTitle">⚠️ CONFIRMACIÓN DE DESPIDO</div>
+                <div class="modal-body" id="fireModalBody"></div>
+                <div class="modal-cost" id="fireCostSection"></div>
+                <div class="modal-actions">
+                    <button class="btn-cancel" onclick="closeModal('fireConfirmModal')">CANCELAR</button>
+                    <button class="btn-confirm btn-fire" onclick="confirmFire()">PROCEDER CON DESPIDO</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="raiseConfirmModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-title">💰 AUMENTAR SALARIO</div>
+                <div class="modal-body" id="raiseModalBody"></div>
+                <div class="modal-cost" id="raiseCostSection"></div>
+                <div class="modal-actions">
+                    <button class="btn-cancel" onclick="closeModal('raiseConfirmModal')">CANCELAR</button>
+                    <button class="btn-confirm btn-raise" onclick="confirmRaise()">CONFIRMAR AUMENTO</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="promoteConfirmModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-title">📈 PROMOVER EMPLEADO</div>
+                <div class="modal-body" id="promoteModalBody"></div>
+                <div class="modal-cost" id="promoteCostSection"></div>
+                <div class="modal-actions">
+                    <button class="btn-cancel" onclick="closeModal('promoteConfirmModal')">CANCELAR</button>
+                    <button class="btn-confirm btn-promote" onclick="confirmPromote()">CONFIRMAR PROMOCIÓN</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Cargar datos del juego principal
+        let gameState = JSON.parse(sessionStorage.getItem('gameState')) || {};
+        let currentDifficulty = sessionStorage.getItem('currentDifficulty') || 'normal';
+
+        let hrState = {
+            employees: [],
+            events: [],
+            legalCosts: 0,
+            nextId: 1
+        };
+
+        let selectedEmployeeId = null;
+        let actionType = null;
+
+        const ROLES = {
+            junior: { salary: 500, productivity: 0.6, trainingDays: 30 },
+            senior: { salary: 1500, productivity: 0.9, trainingDays: 15 },
+            manager: { salary: 2500, productivity: 1.2, trainingDays: 0 },
+            specialist: { salary: 3000, productivity: 1.3, trainingDays: 10 }
+        };
+
+        const DEPARTMENTS = {
+            ventas: 'Ventas 📈',
+            operaciones: 'Operaciones 🏭',
+            rrhh: 'Recursos Humanos 👥',
+            ti: 'Tecnología 💻',
+            finanzas: 'Finanzas 💰'
+        };
+
+        function generateEmployeeName() {
+            const names = ['Juan', 'María', 'Carlos', 'Ana', 'Luis', 'Patricia', 'Miguel', 'Sandra', 'Pedro', 'Rosa'];
+            const surnames = ['García', 'Rodríguez', 'López', 'Martínez', 'Pérez', 'González', 'Hernández', 'Sánchez'];
+            return names[Math.floor(Math.random() * names.length)] + ' ' + surnames[Math.floor(Math.random() * surnames.length)];
+        }
+
+        function hireEmployee() {
+            const name = document.getElementById('employeeName').value || generateEmployeeName();
+            const role = document.getElementById('employeeRole').value;
+            const dept = document.getElementById('employeeDept').value;
+
+            if (!name || !role) {
+                alert('Por favor completa todos los campos');
+                return;
+            }
+
+            if (gameState.money < ROLES[role].salary) {
+                alert('❌ No tienes suficiente dinero para contratar este empleado');
+                return;
+            }
+
+            const employee = {
+                id: hrState.nextId++,
+                name: name,
+                role: role,
+                department: dept,
+                salary: ROLES[role].salary,
+                hireDate: gameState.hour || 0,
+                status: ROLES[role].trainingDays > 0 ? 'probation' : 'trained',
+                trainingDaysLeft: ROLES[role].trainingDays,
+                productivity: 0,
+                performanceRating: 5,
+                complaints: 0
+            };
+
+            hrState.employees.push(employee);
+            gameState.money -= employee.salary;
+
+            addEvent(`✅ Contratado: ${employee.name} (${ROLES[role].salary}$)`, 'positive');
+            document.getElementById('employeeName').value = '';
+            renderEmployees();
+            updateStats();
+        }
+
+        function renderEmployees() {
+            const container = document.getElementById('employeesList');
+            container.innerHTML = '';
+
+            if (hrState.employees.length === 0) {
+                container.innerHTML = '<div style="text-align: center; color: var(--neon-blue); padding: 20px;">No tienes empleados contratados</div>';
+                return;
+            }
+
+            hrState.employees.forEach(emp => {
+                const card = document.createElement('div');
+                card.className = 'employee-card';
+                
+                const daysWorked = gameState.hour ? Math.floor((gameState.hour - emp.hireDate) / 24) : 0;
+                const isProbation = daysWorked < 90;
+                const statusBadge = isProbation ? 
+                    '<span class="status-badge status-probation">📋 PRUEBA</span>' : 
+                    '<span class="status-badge status-active">✓ INDEFINIDO</span>';
+
+                card.innerHTML = `
+                    <div class="employee-header">
+                        <span class="employee-name">${emp.name} ${statusBadge}</span>
+                    </div>
+                    <div class="employee-role">${DEPARTMENTS[emp.department]}</div>
+                    <div class="employee-stats">
+                        <div class="employee-stat">
+                            <strong>Puesto:</strong> <span class="employee-stat-value">${emp.role.toUpperCase()}</span>
+                        </div>
+                        <div class="employee-stat">
+                            <strong>Salario:</strong> <span class="employee-stat-value">$${emp.salary}</span>
+                        </div>
+                        <div class="employee-stat">
+                            <strong>Días Laborados:</strong> <span class="employee-stat-value">${daysWorked}</span>
+                        </div>
+                        <div class="employee-stat">
+                            <strong>Evaluación:</strong> <span class="employee-stat-value">${emp.performanceRating}/10</span>
+                        </div>
+                    </div>
+                    <div class="employee-actions">
+                        <button class="btn-raise" onclick="openRaiseModal(${emp.id})">💰 AUMENTO</button>
+                        <button class="btn-promote" onclick="openPromoteModal(${emp.id})">📈 ASCENDER</button>
+                        <button class="btn-fire" onclick="openFireModal(${emp.id})">🚪 DESPEDIR</button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function openFireModal(empId) {
+            selectedEmployeeId = empId;
+            actionType = 'fire';
+            const emp = hrState.employees.find(e => e.id === empId);
+            const daysWorked = gameState.hour ? Math.floor((gameState.hour - emp.hireDate) / 24) : 0;
+            const isProbation = daysWorked < 90;
+
+            let cost = 0;
+            let justification = '';
+
+            if (isProbation) {
+                cost = emp.salary * 1; // 1 día de salario
+                justification = `<strong style="color: var(--neon-green);">Periodo de Prueba (0-90 días)</strong><br>
+                    El empleado está dentro del periodo de prueba. 
+                    Solo debes pagar <strong>1 día de salario</strong> ($${emp.salary}).
+                    <div class="legal-consequences" style="margin-top: 10px;">
+                        <div class="consequence-item">✓ Bajo riesgo legal</div>
+                        <div class="consequence-item">✓ Documentación simple</div>
+                    </div>`;
+            } else {
+                cost = emp.salary * 20; // 20 días por año trabajado
+                justification = `<strong style="color: var(--warning-yellow);">Contrato Indefinido (90+ días)</strong><br>
+                    El empleado está protegido. Indemnización por despido económico:
+                    <strong>20 días de salario por año trabajado</strong> ($${cost}).
+                    <div class="legal-consequences" style="margin-top: 10px;">
+                        <div class="consequence-item">⚠️ Riesgo medio de demanda</div>
+                        <div class="consequence-item">⚠️ Gastos legales $800</div>
+                        <div class="consequence-item">📋 Mediación recomendada</div>
+                    </div>`;
+            }
+
+            document.getElementById('fireModalTitle').textContent = `⚠️ DESPEDIR A ${emp.name.toUpperCase()}`;
+            document.getElementById('fireModalBody').innerHTML = justification;
+            document.getElementById('fireCostSection').innerHTML = `
+                <div class="cost-label">COSTO TOTAL DEL DESPIDO</div>
+                <div class="cost-value">$${cost}</div>
+            `;
+
+            document.getElementById('fireConfirmModal').classList.add('active');
+        }
+
+        function confirmFire() {
+            const emp = hrState.employees.find(e => e.id === selectedEmployeeId);
+            const daysWorked = gameState.hour ? Math.floor((gameState.hour - emp.hireDate) / 24) : 0;
+            const isProbation = daysWorked < 90;
+            
+            let cost = 0;
+            let eventMsg = '';
+
+            if (isProbation) {
+                cost = emp.salary * 1;
+                eventMsg = `🚪 Despido en prueba: ${emp.name} (-$${cost})`;
+            } else {
+                cost = emp.salary * 20;
+                eventMsg = `🚪 Despido económico: ${emp.name} (-$${cost})`;
+                cost += 800; // Gastos legales
+            }
+
+            gameState.money -= cost;
+            hrState.employees = hrState.employees.filter(e => e.id !== selectedEmployeeId);
+            addEvent(eventMsg, 'negative');
+            closeModal('fireConfirmModal');
+            renderEmployees();
+            updateStats();
+        }
+
+        function openRaiseModal(empId) {
+            selectedEmployeeId = empId;
+            actionType = 'raise';
+            const emp = hrState.employees.find(e => e.id === empId);
+            const raiseCost = Math.floor(emp.salary * 0.1); // 10% de aumento
+
+            document.getElementById('raiseModalBody').innerHTML = `
+                Le darás un aumento de sueldo a <strong>${emp.name}</strong>.
+                <div style="margin-top: 15px; color: var(--neon-green);">
+                    Salario actual: <strong>$${emp.salary}/mes</strong><br>
+                    Nuevo salario: <strong>$${emp.salary + raiseCost}/mes</strong><br>
+                    Aumento mensual: +10%
+                </div>
+            `;
+
+            document.getElementById('raiseCostSection').innerHTML = `
+                <div class="cost-label">COSTO MENSUAL ADICIONAL</div>
+                <div class="cost-value">$${raiseCost}</div>
+            `;
+
+            document.getElementById('raiseConfirmModal').classList.add('active');
+        }
+
+        function confirmRaise() {
+            const emp = hrState.employees.find(e => e.id === selectedEmployeeId);
+            const increase = Math.floor(emp.salary * 0.1);
+            emp.salary += increase;
+            emp.performanceRating = Math.min(10, emp.performanceRating + 0.5);
+
+            addEvent(`💰 Aumento a ${emp.name}: +$${increase}/mes`, 'positive');
+            closeModal('raiseConfirmModal');
+            renderEmployees();
+            updateStats();
+        }
+
+        function openPromoteModal(empId) {
+            selectedEmployeeId = empId;
+            actionType = 'promote';
+            const emp = hrState.employees.find(e => e.id === empId);
+            
+            let newRole = 'manager';
+            if (emp.role === 'junior') newRole = 'senior';
+            if (emp.role === 'senior') newRole = 'manager';
+            if (emp.role === 'manager') newRole = 'specialist';
+
+            const newSalary = ROLES[newRole].salary;
+            const salaryIncrease = newSalary - emp.salary;
+
+            document.getElementById('promoteModalBody').innerHTML = `
+                Ascenderás a <strong>${emp.name}</strong> de ${emp.role.toUpperCase()} a ${newRole.toUpperCase()}.
+                <div style="margin-top: 15px; color: var(--neon-green);">
+                    Salario actual: <strong>$${emp.salary}</strong><br>
+                    Nuevo salario: <strong>$${newSalary}</strong><br>
+                    Incremento: +$${salaryIncrease}
+                </div>
+                <p style="margin-top: 15px; color: var(--warning-yellow);">
+                    ✓ Mejora significativa en productividad<br>
+                    ✓ Mayor satisfacción laboral<br>
+                    ✓ Reduce riesgo de renuncia
+                </p>
+            `;
+
+            document.getElementById('promoteCostSection').innerHTML = `
+                <div class="cost-label">COSTO MENSUAL ADICIONAL</div>
+                <div class="cost-value">$${salaryIncrease}</div>
+            `;
+
+            document.getElementById('promoteConfirmModal').classList.add('active');
+        }
+
+        function confirmPromote() {
+            const emp = hrState.employees.find(e => e.id === selectedEmployeeId);
+            
+            let newRole = 'manager';
+            if (emp.role === 'junior') newRole = 'senior';
+            if (emp.role === 'senior') newRole = 'manager';
+            if (emp.role === 'manager') newRole = 'specialist';
+
+            const oldSalary = emp.salary;
+            emp.role = newRole;
+            emp.salary = ROLES[newRole].salary;
+            emp.performanceRating = Math.min(10, emp.performanceRating + 1);
+
+            addEvent(`📈 Promovido: ${emp.name} a ${newRole.toUpperCase()}`, 'positive');
+            closeModal('promoteConfirmModal');
+            renderEmployees();
+            updateStats();
+        }
+
+        function updateStats() {
+            const totalEmployees = hrState.employees.length;
+            const totalPayroll = hrState.employees.reduce((sum, e) => sum + e.salary, 0);
+            const avgProductivity = totalEmployees > 0 ? 
+                Math.round(hrState.employees.reduce((sum, e) => sum + (e.performanceRating / 10), 0) / totalEmployees * 100) : 0;
+
+            document.getElementById('totalEmployees').textContent = totalEmployees;
+            document.getElementById('totalPayroll').textContent = '$' + totalPayroll.toLocaleString('es-ES');
+            document.getElementById('legalCosts').textContent = '$' + hrState.legalCosts.toLocaleString('es-ES');
+            document.getElementById('productivity').textContent = avgProductivity + '%';
+        }
+
+        function addEvent(text, type) {
+            hrState.events.unshift({ text, type, timestamp: new Date().toLocaleTimeString('es-ES') });
+            if (hrState.events.length > 20) hrState.events.pop();
+            renderEvents();
+        }
+
+        function renderEvents() {
+            const container = document.getElementById('eventLog');
+            container.innerHTML = '';
+            hrState.events.forEach(event => {
+                const div = document.createElement('div');
+                div.className = `event-item ${event.type}`;
+                div.textContent = event.text;
+                container.appendChild(div);
+            });
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // Inicializar
+        renderEmployees();
+        updateStats();
+        addEvent('📊 Panel de Recursos Humanos abierto', 'positive');
+    </script>
+</body>
+</html>
